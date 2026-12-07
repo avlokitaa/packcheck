@@ -1,88 +1,74 @@
-📦 PackCheck — Packaged Commodity Compliance & Verification System
+# 📦 PackCheck — Smart Packaged Commodity Compliance & Verification System
 
-PackCheck is an interactive web application designed to automate the inspection and verification of mandatory declarations on packaged commodities (such as MRP, Net Quantity, Manufacturer/Packer details, Date of Manufacture, and Customer Care info) in accordance with Legal Metrology (Packaged Commodities) regulations.
+> **Smart India Hackathon (SIH) Problem Statement: `SIH26034`**  
+> *Software system to check compliance of Packaged Commodities under the Legal Metrology (Packaged Commodities) Rules, 2011 by scanning products, images, and labels.*
 
-Built with React, Vite, and Tesseract.js, PackCheck serves both Consumers (who want to verify product labels and report discrepancies) and Inspectors (who review flagged verification cases and enforce compliance).
+**PackCheck** transforms manual, error-prone label inspections into a fast, guided, evidence-backed workflow. By combining barcode lookup, image quality checks, OCR/Vision AI text extraction, and a versioned Legal Metrology rule engine, it helps consumers and enforcement inspectors verify pre-packaged goods in seconds.
 
-✨ Key Features
+---
 
-🔍 Automated OCR Label Extraction (tesseract.js): Parses uploaded or captured packaging images to extract key regulatory declarations automatically.
+## 🎯 What Issue Does PackCheck Resolve?
 
-⚖️ Rule-Based Compliance Engine: Evaluates extracted declarations against configurable RegulatoryRule criteria to flag missing, illegible, or non-compliant fields.
+Under India's **Legal Metrology (Packaged Commodities) Rules, 2011**, every pre-packaged retail commodity must carry specific, conspicuous declarations (manufacturer/packer details, net quantity, MRP inclusive of all taxes, unit sale price, date of manufacture, and consumer care contact).
 
-👥 Dual Role Workflows:
+Currently, verifying compliance suffers from four major bottlenecks:
+1. **Manual Inspection Bottlenecks:** Consumers and Legal Metrology field officers must read tiny print across multiple package panels (front, back, sides) and manually cross-reference statutory formats.
+2. **Complex Applicability & Exemptions:** Determining whether a product falls under **Rule 3 exclusions** (e.g., packages > 25 kg/25 L, industrial/institutional packs, or > 50 kg bags of cement/fertiliser/agricultural produce) or **Rule 26 exemptions** requires deep regulatory knowledge.
+3. **Format & Wording Violations:** Packages frequently include mandatory fields in non-prescribed formats—such as stating `"MRP ₹199"` without `"inclusive of all taxes"` (**Rule 6(1)(e)**), declaring unit sale price in grams instead of per kg for a 1 kg pack (**Rule 6(11)**), or omitting Country of Origin on imported goods (**Rule 6(1)(aa)**).
+4. **Lack of Auditable Evidence:** Manual checks produce inconsistent outcomes across reviewers and leave no structured, image-backed trail for disputes or enforcement escalation.
 
-Consumer Mode: End-to-end guided flow from onboarding and image capture to instant compliance verification and violation reporting.
+### How PackCheck Solves It
+* **Automated Multi-Panel Extraction:** Captures front, back, and side panels with real-time quality checks (focus, glare, resolution) and extracts English/Hindi (**Rule 9(4)**) declarations via OCR with per-field confidence scores.
+* **Human-in-the-Loop Accuracy:** Flags low-confidence OCR fields for user correction before evaluation and routes ambiguous or failed-extraction cases (after 3 retries / 60s timeout) to a verified **Inspector Queue**.
+* **Dynamic Applicability & Rule Engine:** Evaluates mandatory presence and format rules concurrently against a **versioned rule library** (treating rules as data, not hardcoded logic) while automatically filtering out Rule 3/26 exemptions and flagging FSSAI/Cosmetics overlaps.
+* **Advisory Legal Safeguard:** Generates downloadable, evidence-cropped PDF compliance reports clearly marked as *automated assessments*—assisting consumers and officers while preserving statutory determination for authorised Legal Metrology authorities.
 
-Inspector Queue Mode: Dedicated dashboard for reviewing pending VerificationCase submissions, inspecting OCR confidence scores, and approving/rejecting compliance flags.
+---
 
-🎛️ Interactive Demo & Screen Navigator: Built-in PackCheck Demo Controls and a quick-jump screen bar (6.1 Splash through 6.13 Result) with preloaded sample products (e.g., Clearwave Detergent Powder 1 kg, PureNest Dishwash Liquid 500 ml) for rapid testing and demonstrations.
+## ✨ Core Features
 
-📄 Compliance Reporting: Generates structured verification summaries and audit trails for flagged commodities.
+* **4-Step Guided Verification Flow:** `Identify` (EAN-13/UPC barcode scan + GTIN check-digit validation or label-only fallback) → `Capture` (panel quality scoring) → `Review` (confidence-scored OCR verification & manual correction) → `Result` (rule-wise pass/fail breakdown).
+* **Role-Based Workflows:**
+  * **Consumer:** Scan products, review extracted declarations, download PDF reports, view scan history, and dispute/report incorrect results.
+  * **Inspector:** Review flagged or disputed cases in a dedicated queue, inspect label evidence, and record official review decisions with remarks.
+  * **Administrator:** Manage users/roles, resolve reported issues, and publish versioned updates to the regulatory rule library.
+* **Concurrent Rule Evaluation:** Checks declaration presence (**Rule 6(1) & 6(2)**) and value/unit formatting (**Rule 6(1)(e), Rule 6(11), Rule 7(2)**) in parallel, producing outcomes of `Compliant`, `Partially Compliant`, `Non-Compliant`, or `Needs Manual Review`.
+* **Interactive Demo & Screen Explorer:** Includes built-in **PackCheck Demo Controls**, product scan presets (e.g., *Clearwave Detergent Powder 1 kg*, *PureNest Dishwash Liquid 500 ml*), and a full UI screen stepper (`6.1 Splash` through `6.19 Notifications`).
 
-🏗️ System Architecture & Domain Model
+---
 
-PackCheck is structured around core domain entities modeled for regulatory inspection workflows:
+## 🏗️ System Architecture & Domain Model
 
-Actors: Consumer, Inspector, Administrator
+PackCheck is designed around a modular object-oriented architecture:
 
-Core Entities:
+* **Domain Entities:**
+  * `User` (Abstract) → `Consumer`, `Inspector`, `Administrator`
+  * `VerificationCase` → Central lifecycle entity (`Initiated` → `Capturing` → `Extraction Pending` → `Information Extracted` → `Rule Evaluation` → `Assessed` / `Requires Manual Review` → `Report Generated` → `Archived`)
+  * `ProductImage`, `OCRResult`, `ExtractedDeclaration` → Tracks panel captures, retry attempts (max 3), confidence scores, and user corrections
+  * `RegulatoryRule` & `ApplicabilityCondition` → Versioned rules evaluated via `ComplianceCheck` (`PASS`, `FAIL`, `NOT_APPLICABLE`, `NEEDS_REVIEW`)
+  * `ComplianceReport`, `ManualReview`, `IssueReport`, `Notification`
 
-Product & ProductImage: Stores product metadata and uploaded front/back label imagery.
+---
 
-OCRResult & ExtractedDeclaration: Holds raw text recognition output and structured key-value fields (MRP, Net Weight, Batch No., Mfg Date).
+## 🛠️ Tech Stack
 
-RegulatoryRule & ComplianceCheck: Defines mandatory packaging standards and records pass/fail evaluations per field.
+* **Frontend Prototype:** React, Vite, Tailwind CSS, Lucide React (`lucide-react`)
+* **OCR Engine:** Tesseract.js (`tesseract.js`) / Cloud Vision AI REST integration
+* **Target Production Architecture:** Mobile-first client (Android 9.0+ / iOS 15+), containerized REST/JSON microservices, PostgreSQL relational database, and encrypted object storage (compliant with the *Digital Personal Data Protection Act, 2023*).
 
-VerificationCase: Tracks the lifecycle of an inspection from submission (Pending) to final resolution (Compliant / Non-Compliant).
+---
 
-📂 Project Structure
+## 📂 Project Structure
 
+```text
 packcheck/
-├── public/                 # Static assets and sample packaging images
+├── public/                 # Static assets & sample product presets
 ├── src/
-│   ├── components/         # Reusable UI components & screen flows (e.g., OnboardingScreens.jsx)
-│   ├── data/               # Preset product datasets, regulatory rules, and mock inspector queues
-│   ├── engine/             # OCR parsing logic (ocrParser.js) & compliance evaluation rules
-│   ├── report/             # Compliance report generators and summary views
-│   ├── App.jsx             # Main application shell, role switcher, and demo control bar
-│   └── main.jsx            # Vite entry point
-├── index.html
+│   ├── components/         # UI screens (6.1 Splash to 6.19 Notifications), Demo Controls, Inspector Queue
+│   ├── data/               # Versioned Legal Metrology rule definitions & sample product catalog
+│   ├── engine/             # ocrParser.js, image quality validator, and compliance rule evaluator
+│   ├── report/             # Rule-wise evidence summary & PDF report generator
+│   ├── App.jsx             # Main application state & screen navigation controller
+│   └── main.jsx            # Entry point
 ├── package.json
 └── vite.config.js
-
-
-🚀 Getting Started
-
-Prerequisites
-
-Node.js (v18.0 or higher recommended)
-
-npm or yarn
-
-Installation
-
-Clone the repository
-
-git clone https://github.com/your-username/packcheck.git
-cd packcheck
-
-
-Install dependencies
-
-npm install
-
-
-Start the development server
-
-npm run dev
-
-
-
-Frontend Framework: React + Vite
-
-Icons: lucide-react
-
-Optical Character Recognition: tesseract.js
-
-Styling: CSS / PostCSS
